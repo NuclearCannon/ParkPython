@@ -136,7 +136,7 @@ def tweak_naive(n, N, m_list):
 
 def tweak_test():
     from .park_scheme_basic import PlainText, ParkContext
-    from .park_key import keygen
+    from .park_key import secret_key_gen, public_key_gen
     from .enc_dec import encrypt_row_wise, decrypt_row_wise
     N = 16
     mat = np.random.randint(0, 1000, (N,N))
@@ -149,7 +149,8 @@ def tweak_test():
     # 加密
     ctx = ParkContext(N, 8, 4, [999999])
     pt = PlainText(mat, ctx)
-    sk, pk = keygen(ctx, False)
+    sk = secret_key_gen(ctx)
+    pk = public_key_gen(sk, ctx, False)
     # row
     ct = encrypt_row_wise(pt, pk, False)
     ct = tweak_for_ct_row(ct)

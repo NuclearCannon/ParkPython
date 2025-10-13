@@ -3,7 +3,7 @@ import numpy as np
 
 from . import math_utils
 from .park_scheme_basic import ParkContext, PlainText, CryptedTextCol, CryptedTextRow
-from .park_key import PublicKey, SecretKey, keygen
+from .park_key import PublicKey, SecretKey, secret_key_gen, public_key_gen
 
 
 def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
@@ -57,7 +57,8 @@ def enc_dec_test():
     for i in range(100):
         mat = np.random.randint(0, 1000, (16, 16))
         pt = PlainText(mat, ctx)
-        sk, pk = keygen(ctx, False)
+        sk = secret_key_gen(ctx)
+        pk = public_key_gen(sk, ctx, False)
         ct1 = encrypt_row_wise(pt, pk, False)
         ct2 = encrypt_col_wise(pt, pk, False)
         r1 = decrypt_row_wise(ct1, sk)

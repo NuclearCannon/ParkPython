@@ -20,30 +20,38 @@ class PlainText(object):
     """明文矩阵"""
     def __init__(self, mat: np.ndarray, context: ParkContext):
         assert mat.ndim == 2
-        assert mat.shape[0] == mat.shape[1] == context.N
         self.mat = mat
         self.context = context
 
+    def shape(self):
+        return tuple(self.mat.shape)
+
+    def size(self):
+        return self.mat.size
 
 class CryptedTextRow(object):
     """密文矩阵-行优先"""
     def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
         assert a.ndim == b.ndim == 2
-        assert a.shape[0] == a.shape[1] == b.shape[0] == b.shape[1] == context.N
+        assert a.shape[0] == b.shape[0]
+        assert a.shape[1] == b.shape[1] == context.N
         self.a = a
         self.b = b
         self.context = context
         self.mod = mod
+        self.ct_num = a.shape[0]
 
 
 class CryptedTextCol(object):
     """密文矩阵-列优先"""
     def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
         assert a.ndim == b.ndim == 2
-        assert a.shape[0] == a.shape[1] == b.shape[0] == b.shape[1] == context.N
+        assert a.shape[1] == b.shape[1]
+        assert a.shape[0] == b.shape[0] == context.N
         self.a = a
         self.b = b
         self.context = context
         self.mod = mod
+        self.ct_num = a.shape[1]
 
 

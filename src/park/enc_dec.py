@@ -10,30 +10,26 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     """加密-行优先"""
     N = pt.context.N
     Q = pt.context.input_layer_mod()
-    V = math_utils.zo(n=N*N, rho=0.5).reshape((N, N))
+    pt_size = pt.size()
+    pt_shape = pt.shape()   # (条数, N)
+    assert pt_shape[1] == N
+
+    V = math_utils.zo(n=pt_size, rho=0.5).reshape(pt_shape)
     A = V @ pk.a_toep
     B = V @ pk.b_toep + pt.mat
     if add_noise:
-        A += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
-        B += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
+        A += math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
+        B += math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
     A = math_utils.mod_to(A, Q)
     B = math_utils.mod_to(B, Q)
     return CryptedTextRow(A, B, pt.context, pt.context.input_layer_mod())
 
 def encrypt_col_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     """加密-列优先"""
-    N = pt.context.N
-    Q = pt.context.input_layer_mod()
-    V = math_utils.zo(n=N * N, rho=0.5).reshape((N, N))
-    A = pk.a_toep.T @ V
-    B = pk.b_toep.T @ V  + pt.mat
-    if add_noise:
-        A += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
-        B += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
-    A = math_utils.mod_to(A, Q)
-    A = math_utils.mod_to(A, Q)
-    B = math_utils.mod_to(B, Q)
-    return CryptedTextCol(A, B, pt.context, pt.context.input_layer_mod())
+    # 间接实现以提高代码复用
+    pt_t = PlainText(pt.mat.T, pt.context)
+    ct_r = encrypt_row_wise(pt_t, pk, add_noise)
+    return CryptedTextCol(ct_r.a.T, ct_r.b.T, pt.context, pt.context.input_layer_mod())
 
 
 def decrypt_row_wise(ct: CryptedTextRow, sk: SecretKey):
@@ -65,8 +61,38 @@ def enc_dec_test():
         r2 = decrypt_col_wise(ct2, sk)
         e1 = np.max(np.abs(r1 - mat))
         e2 = np.max(np.abs(r2 - mat))
-        print(e1, e2)
+        if e1 > 0.001 or e1 > 0.001:
+            print(e1, e2)
+            raise ValueError("error is too high!")
+        
+
+
+def enc_dec_test_2():
+    ctx = ParkContext(16, h=5, sigma=4, mod_chain=[9999])
+    for i in range(100):
+        mat = np.random.randint(0, 1000, (10, 16))
+        pt = PlainText(mat, ctx)
+        sk = secret_key_gen(ctx)
+        pk = public_key_gen(sk, ctx, False)
+        ct = encrypt_row_wise(pt, pk, False)
+        r = decrypt_row_wise(ct, sk)
+        e = np.max(np.abs(r - mat))
+        if e > 0.001:
+            print(e)
+            raise ValueError("error is too high!")
+    for i in range(100):
+        mat = np.random.randint(0, 1000, (16, 10))
+        pt = PlainText(mat, ctx)
+        sk = secret_key_gen(ctx)
+        pk = public_key_gen(sk, ctx, False)
+        ct = encrypt_col_wise(pt, pk, False)
+        r = decrypt_col_wise(ct, sk)
+        e = np.max(np.abs(r - mat))
+        if e > 0.001:
+            print(e)
+            raise ValueError("error is too high!")
 
 
 if __name__ == '__main__':
     enc_dec_test()
+    enc_dec_test_2()

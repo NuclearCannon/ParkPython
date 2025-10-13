@@ -10,11 +10,12 @@ class SecretKey:
 
 
 class PublicKey:
-    def __init__(self, a, b):
+    def __init__(self, a, b, layer):
         self.a = a
         self.b = b
         self.a_toep = math_utils.toep(self.a)
         self.b_toep = math_utils.toep(self.b)
+        self.layer = layer
 
 
 def secret_key_gen(context: ParkContext):
@@ -23,13 +24,16 @@ def secret_key_gen(context: ParkContext):
     sk = SecretKey(s)
     return sk
 
-def public_key_gen(sk: SecretKey, context: ParkContext, add_noise=True):
+def public_key_gen(sk: SecretKey, context: ParkContext, layer=-1, add_noise=True):
     """从私钥中生成公钥"""
-    a = math_utils.uniform_mod_q(context.N, context.input_layer_mod())
+    Q = context.mod_chain[layer]
+    a = math_utils.uniform_mod_q(context.N, Q)
     b = - math_utils.poly_mult(a, sk.s)
     if add_noise:
         e = math_utils.discrete_gaussian(context.N, context.sigma, context.error_bound)
         b += e
-    pk = PublicKey(a, b)
+    a = math_utils.mod_to(a, Q)
+    b = math_utils.mod_to(b, Q)
+    pk = PublicKey(a, b, layer)
     return pk
 

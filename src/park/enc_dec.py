@@ -9,7 +9,7 @@ from .park_key import PublicKey, SecretKey, secret_key_gen, public_key_gen
 def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     """加密-行优先"""
     N = pt.context.N
-    Q = pt.context.input_layer_mod()
+    Q = pt.context.mod_chain[pk.layer]
     pt_size = pt.size()
     pt_shape = pt.shape()   # (条数, N)
     assert pt_shape[1] == N

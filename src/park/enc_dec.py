@@ -6,28 +6,31 @@ from .park_scheme_basic import ParkContext, PlainText, CryptedTextCol, CryptedTe
 from .park_key import PublicKey, SecretKey, keygen
 
 
-def encrypt_row_wise(pt: PlainText, pk: PublicKey):
+def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     """加密-行优先"""
     N = pt.context.N
     Q = pt.context.input_layer_mod()
-    e0 = math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
-    e1 = math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
     V = math_utils.zo(n=N*N, rho=0.5).reshape((N, N))
-    A = V @ pk.a_toep + e1
-    B = V @ pk.b_toep + e0 + pt.mat
+    A = V @ pk.a_toep
+    B = V @ pk.b_toep + pt.mat
+    if add_noise:
+        A += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
+        B += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
     A = math_utils.mod_to(A, Q)
     B = math_utils.mod_to(B, Q)
     return CryptedTextRow(A, B, pt.context, pt.context.input_layer_mod())
 
-def encrypt_col_wise(pt: PlainText, pk: PublicKey):
+def encrypt_col_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     """加密-列优先"""
     N = pt.context.N
     Q = pt.context.input_layer_mod()
-    e0 = math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N, N))
-    e1 = math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N, N))
     V = math_utils.zo(n=N * N, rho=0.5).reshape((N, N))
-    A = pk.a_toep.T @ V + e1
-    B = pk.b_toep.T @ V + e0 + pt.mat
+    A = pk.a_toep.T @ V
+    B = pk.b_toep.T @ V  + pt.mat
+    if add_noise:
+        A += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
+        B += math_utils.discrete_gaussian(N*N, sigma=pt.context.sigma, R=pt.context.error_bound).reshape((N,N))
+    A = math_utils.mod_to(A, Q)
     A = math_utils.mod_to(A, Q)
     B = math_utils.mod_to(B, Q)
     return CryptedTextCol(A, B, pt.context, pt.context.input_layer_mod())
@@ -54,9 +57,9 @@ def enc_dec_test():
     for i in range(100):
         mat = np.random.randint(0, 1000, (16, 16))
         pt = PlainText(mat, ctx)
-        sk, pk = keygen(ctx)
-        ct1 = encrypt_row_wise(pt, pk)
-        ct2 = encrypt_col_wise(pt, pk)
+        sk, pk = keygen(ctx, False)
+        ct1 = encrypt_row_wise(pt, pk, False)
+        ct2 = encrypt_col_wise(pt, pk, False)
         r1 = decrypt_row_wise(ct1, sk)
         r2 = decrypt_col_wise(ct2, sk)
         e1 = np.max(np.abs(r1 - mat))

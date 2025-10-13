@@ -137,3 +137,18 @@ def mod_to(arr: np.ndarray, q: int) -> np.ndarray:
     mod_arr[mod_arr > q // 2] -= q
     
     return mod_arr
+
+
+
+def log2(n: int) -> int:
+    """
+    判断一个整数是否是 2 的次幂，如果是则返回其 log2，否则抛出 ValueError。
+    参数: n: 输入的整数（必须为正整数，且是2的次幂）
+    返回: log2(n)（整数）
+    抛出: ValueError: 如果 n 不是 2 的次幂或 n <= 0
+    """
+    if n <= 0:
+        raise ValueError("输入必须是正整数")
+    if (n & (n - 1)) != 0:
+        raise ValueError(f"{n} 不是 2 的次幂")
+    return n.bit_length() - 1

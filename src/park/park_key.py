@@ -17,14 +17,15 @@ class PublicKey:
         self.b_toep = math_utils.toep(self.b)
 
 
-def keygen(context: ParkContext):
+def keygen(context: ParkContext, add_noise=True):
     """生成钥匙"""
     s = math_utils.hwt(context.h, context.N)
     sk = SecretKey(s)
     a = math_utils.uniform_mod_q(context.N, context.input_layer_mod())
-    e = math_utils.discrete_gaussian(context.N, context.sigma, context.error_bound)
-
-    b = - math_utils.poly_mult(a, s) + e
+    b = - math_utils.poly_mult(a, s)
+    if add_noise:
+        e = math_utils.discrete_gaussian(context.N, context.sigma, context.error_bound)
+        b += e
     pk = PublicKey(a, b)
     return sk, pk
 

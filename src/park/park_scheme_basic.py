@@ -55,3 +55,18 @@ class CryptedTextCol(object):
         self.ct_num = a.shape[1]
 
 
+def row2col(ct: CryptedTextRow) -> CryptedTextCol:
+    return CryptedTextCol(
+        a=ct.a.T,
+        b=ct.b.T,
+        context=ct.context,
+        mod=ct.mod
+    )
+
+def col2row(ct: CryptedTextCol) -> CryptedTextRow:
+    return CryptedTextRow(
+        a=ct.a.T,
+        b=ct.b.T,
+        context=ct.context,
+        mod=ct.mod
+    )

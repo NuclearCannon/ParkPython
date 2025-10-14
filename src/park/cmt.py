@@ -3,7 +3,7 @@ import numpy as np
 
 # 从TWEAK中借用向量左移
 from .tweak import polynomial_shift_vector, tweak_for_pt_row
-from .park_scheme_basic import CryptedTextCol, CryptedTextRow
+from .park_scheme_basic import CryptedTextCol, CryptedTextRow, row2col
 from .key_switch import KeySwitchingKey, key_switch
 
 def mod_inverse(x: int, m: int) -> int:
@@ -83,7 +83,7 @@ def pmt_test():
     print("PMT result:",np.max(np.abs((mat.T * N)-mat_t)), "(0 is expected)")
 
 
-def ciphertext_transpose(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
+def ciphertext_transpose_c2r(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
     """
     将一个列优先密文转化为行优先密文，副作用是会乘以N。这个过程涉及Key Switching，因此存在额外的噪声
     ct: 你要转置的那个密文
@@ -144,6 +144,12 @@ def ciphertext_transpose(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
         context=ct.context,
         mod=ct.mod
     )
+
+
+def ciphertext_transpose_r2c(ct: CryptedTextRow, ksks: list[KeySwitchingKey]) -> CryptedTextCol:
+    return row2col(ciphertext_transpose_c2r(row2col(ct),ksks))
+    
+    
     
 
 def cmt_test():
@@ -169,7 +175,7 @@ def cmt_test():
     ct = encrypt_col_wise(pt, pk, add_noise=False, b_only=False)
     assert (decrypt_col_wise(ct, sk) == mat).all()  # 确保加密本身没问题
     # CMT
-    ct2 = ciphertext_transpose(ct, ksks)
+    ct2 = ciphertext_transpose_c2r(ct, ksks)
     res = decrypt_row_wise(ct2, sk)
     print("res-N*mat:", np.max(np.abs(res-N*mat)), "(0 is expected)")
     

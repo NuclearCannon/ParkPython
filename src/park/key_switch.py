@@ -45,7 +45,9 @@ def key_switch(ct_a: np.ndarray, ct_b: np.ndarray, ksk: KeySwitchingKey):
     ct_a_split = []
     a = ct_a.copy()
     # 这里必须得往上模才行，用[0,Q-1]而不是[-Q/2,Q/2]
-    a[a<0]+=ksk.Q
+    a %= ksk.Q
+    assert (0<=a).all()
+    assert (a<ksk.Q).all()
 
     for i in range(L):
         # 提取ct_a在T^i上的分量

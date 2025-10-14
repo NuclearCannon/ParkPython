@@ -6,7 +6,7 @@ from .park_scheme_basic import ParkContext, PlainText, CryptedTextCol, CryptedTe
 from .park_key import PublicKey, SecretKey, secret_key_gen, public_key_gen
 
 
-def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
+def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False):
     """加密-行优先"""
     N = pt.context.N
     Q = pt.context.mod_chain[pk.layer]
@@ -14,7 +14,7 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     pt_shape = pt.shape()   # (条数, N)
     assert pt_shape[1] == N
 
-    V = math_utils.zo(n=pt_size, rho=0.5).reshape(pt_shape)
+    V = math_utils.zo(n=pt_size, rho=0.5).reshape(pt_shape) if not b_only else np.zeros((N,N))
     A = V @ pk.a_toep
     B = V @ pk.b_toep + pt.mat
     if add_noise:
@@ -24,11 +24,11 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True):
     B = math_utils.mod_to(B, Q)
     return CryptedTextRow(A, B, pt.context, pt.context.input_layer_mod())
 
-def encrypt_col_wise(pt: PlainText, pk: PublicKey, add_noise=True):
+def encrypt_col_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False):
     """加密-列优先"""
     # 间接实现以提高代码复用
     pt_t = PlainText(pt.mat.T, pt.context)
-    ct_r = encrypt_row_wise(pt_t, pk, add_noise)
+    ct_r = encrypt_row_wise(pt_t, pk, add_noise, b_only)
     return CryptedTextCol(ct_r.a.T, ct_r.b.T, pt.context, pt.context.input_layer_mod())
 
 

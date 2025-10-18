@@ -29,8 +29,8 @@ class PlainText(object):
     def size(self):
         return self.mat.size
 
-class CryptedTextRow(object):
-    """密文矩阵-行优先"""
+class CryptedText:
+    """密文矩阵"""
     def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
         assert a.ndim == b.ndim == 2
         assert a.shape[0] == b.shape[0]
@@ -41,18 +41,38 @@ class CryptedTextRow(object):
         self.mod = mod
         self.ct_num = a.shape[0]
 
+    def module(self) -> int:
+        return self.mod
+    
+    def scale_inplace(self, mult, div):
+        """乘以mult再除以div（原地操作）"""
+        Q = self.module()
+        K = math_utils.mod_inverse(div, Q) * mult % Q
+        self.a *= K
+        self.a %= Q
+        self.b *= K
+        self.b %= Q
 
-class CryptedTextCol(object):
+    def scale(self, mult, div):
+        """乘以mult再除以div（返回新对象）"""
+        Q = self.module()
+        K = math_utils.mod_inverse(div, Q) * mult % Q
+        return self.__class__(self.a * K % Q,self.b * K % Q,self.context, self.mod)
+
+
+
+
+class CryptedTextRow(CryptedText):
+    """密文矩阵-行优先"""
+    def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
+        super().__init__(a,b,context,mod)
+
+
+
+class CryptedTextCol(CryptedText):
     """密文矩阵-列优先"""
     def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
-        assert a.ndim == b.ndim == 2
-        assert a.shape[1] == b.shape[1]
-        assert a.shape[0] == b.shape[0] == context.N
-        self.a = a
-        self.b = b
-        self.context = context
-        self.mod = mod
-        self.ct_num = a.shape[1]
+        super().__init__(a,b,context,mod)
 
 
 def row2col(ct: CryptedTextRow) -> CryptedTextCol:

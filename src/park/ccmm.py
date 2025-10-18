@@ -14,10 +14,7 @@ def ciphertext_mult(
     ):
     N = ct_u.context.N
     Q = ct_u.mod
-    ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose)
-    # 它得除以N
-    ct_u_c.a = ct_u_c.a * math_utils.mod_inverse(N, Q) % Q
-    ct_u_c.b = ct_u_c.b * math_utils.mod_inverse(N, Q) % Q
+    ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose).scale(1, N)
 
 
     ct_v_r = ct_v
@@ -37,11 +34,8 @@ def ciphertext_mult(
             a=M00, b=np.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
-    )
+    ).scale(1,N)
     A1, B1 = ct_1.a, ct_1.b
-    # 得给它除以N才行……
-    A1 = A1 * math_utils.mod_inverse(N, Q) % Q
-    B1 = B1 * math_utils.mod_inverse(N, Q) % Q
 
     # check{A}, check{B} = CMT(A=M01, B=[0])
     ct_2 = ciphertext_transpose_c2r(
@@ -49,12 +43,9 @@ def ciphertext_mult(
             a=M01, b=np.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
-    )
+    ).scale(1,N)
 
     A2, B2 = ct_2.a, ct_2.b
-    # 得给它除以N才行……
-    A2 = A2 * math_utils.mod_inverse(N, Q) % Q
-    B2 = B2 * math_utils.mod_inverse(N, Q) % Q
 
     A3 = []
     B3 = []

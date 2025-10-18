@@ -6,23 +6,18 @@ from .key_switch import KeySwitchingKey, key_switch
 from . import math_utils
 
 
-def ciphertext_mult(
-        ct_u: CryptedTextRow, 
+def ciphertext_mult_crr(
+        ct_u: CryptedTextCol, 
         ct_v: CryptedTextRow,
         ksks_transpose: list[KeySwitchingKey],
         ksk_s2_to_s: KeySwitchingKey,
-    ):
+    ) -> CryptedTextRow:
     N = ct_u.context.N
     Q = ct_u.mod
-    ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose).scale(1, N)
-
-
-    ct_v_r = ct_v
-
-    Au = ct_u_c.a
-    Bu = ct_u_c.b
-    Av = ct_v_r.a
-    Bv = ct_v_r.b
+    Au = ct_u.a
+    Bu = ct_u.b
+    Av = ct_v.a
+    Bv = ct_v.b
     M00 = Au @ Av % Q
     M01 = Au @ Bv % Q
     M10 = Bu @ Av % Q
@@ -67,6 +62,22 @@ def ciphertext_mult(
     )
     return ct_w
 
+def ciphertext_mult_rrr(
+        ct_u: CryptedTextRow, 
+        ct_v: CryptedTextRow,
+        ksks_transpose: list[KeySwitchingKey],
+        ksk_s2_to_s: KeySwitchingKey,
+    ) -> CryptedTextRow:
+    N = ct_u.context.N
+    ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose).scale(1, N)
+    return ciphertext_mult_crr(
+        ct_u=ct_u_c,
+        ct_v=ct_v,
+        ksks_transpose=ksks_transpose,
+        ksk_s2_to_s=ksk_s2_to_s
+    )
+
+
 
 def ccmm_test():
     from .park_scheme_basic import ParkContext, PlainText
@@ -107,7 +118,7 @@ def ccmm_test():
         0, 2, 30, ctx, add_noise=False
     )
 
-    ct3 = ciphertext_mult(ct1, ct2, ksks, ksk_s2)
+    ct3 = ciphertext_mult_rrr(ct1, ct2, ksks, ksk_s2)
     res = decrypt_row_wise(ct3, sk)
 
     print("error:", np.max(np.abs(res - (mat1 @ mat2))))

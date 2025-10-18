@@ -1,8 +1,10 @@
 # 矩阵乘法
 import numpy as np
 from .park_scheme_basic import CryptedTextCol, CryptedTextRow, row2col, col2row
-from .cmt import ciphertext_transpose_r2c, ciphertext_transpose_c2r, mod_inverse
+from .cmt import ciphertext_transpose_r2c, ciphertext_transpose_c2r
 from .key_switch import KeySwitchingKey, key_switch
+from . import math_utils
+
 
 def ciphertext_mult(
         ct_u: CryptedTextRow, 
@@ -14,8 +16,8 @@ def ciphertext_mult(
     Q = ct_u.mod
     ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose)
     # 它得除以N
-    ct_u_c.a = ct_u_c.a * mod_inverse(N, Q) % Q
-    ct_u_c.b = ct_u_c.b * mod_inverse(N, Q) % Q
+    ct_u_c.a = ct_u_c.a * math_utils.mod_inverse(N, Q) % Q
+    ct_u_c.b = ct_u_c.b * math_utils.mod_inverse(N, Q) % Q
 
 
     ct_v_r = ct_v
@@ -38,8 +40,8 @@ def ciphertext_mult(
     )
     A1, B1 = ct_1.a, ct_1.b
     # 得给它除以N才行……
-    A1 = A1 * mod_inverse(N, Q) % Q
-    B1 = B1 * mod_inverse(N, Q) % Q
+    A1 = A1 * math_utils.mod_inverse(N, Q) % Q
+    B1 = B1 * math_utils.mod_inverse(N, Q) % Q
 
     # check{A}, check{B} = CMT(A=M01, B=[0])
     ct_2 = ciphertext_transpose_c2r(
@@ -51,8 +53,8 @@ def ciphertext_mult(
 
     A2, B2 = ct_2.a, ct_2.b
     # 得给它除以N才行……
-    A2 = A2 * mod_inverse(N, Q) % Q
-    B2 = B2 * mod_inverse(N, Q) % Q
+    A2 = A2 * math_utils.mod_inverse(N, Q) % Q
+    B2 = B2 * math_utils.mod_inverse(N, Q) % Q
 
     A3 = []
     B3 = []
@@ -78,7 +80,6 @@ def ciphertext_mult(
 def ccmm_test():
     from .park_scheme_basic import ParkContext, PlainText
     from .park_key import secret_key_gen, SecretKey, public_key_gen
-    from .cmt import replace
     from .key_switch import ksk_gen
     from .enc_dec import encrypt_col_wise, decrypt_col_wise, encrypt_row_wise, decrypt_row_wise
     from . import math_utils
@@ -95,7 +96,7 @@ def ccmm_test():
     pt2 = PlainText(mat2, ctx)
     sk = secret_key_gen(ctx)
 
-    sks = [replace(sk.s, 2*i+1) for i in range(N)]
+    sks = [math_utils.automorphism(sk.s, 2*i+1) for i in range(N)]
     sks = [SecretKey(s) for s in sks]
     ksks = [ksk_gen(sks[i], sk, 0, 2, 30, ctx, add_noise=False) for i in range(N)]
     pk = public_key_gen(sk, ctx, add_noise=False)

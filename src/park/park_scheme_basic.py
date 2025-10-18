@@ -1,6 +1,6 @@
 # 定义明文和密文类
 import numpy as np
-
+from . import math_utils
 
 class ParkContext(object):
     """定义Park方案下的上下文定义，如N的取值"""

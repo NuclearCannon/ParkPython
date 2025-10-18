@@ -152,3 +152,51 @@ def log2(n: int) -> int:
     if (n & (n - 1)) != 0:
         raise ValueError(f"{n} 不是 2 的次幂")
     return n.bit_length() - 1
+
+
+def mod_inverse(x: int, m: int) -> int:
+    """
+    计算 x 在模 m 下的乘法逆元（即 y 满足 x * y ≡ 1 mod m）。
+
+    参数:
+        x: 整数，要求 0 < x < m
+        m: 模数（正整数）
+
+    返回:
+        y: x 的模逆元（整数）
+
+    抛出:
+        ValueError: 如果 x 和 m 不互质（无逆元）或输入不合法
+    """
+    if x <= 0 or x >= m:
+        raise ValueError("x 必须满足 0 < x < m")
+    if m <= 1:
+        raise ValueError("m 必须是大于 1 的正整数")
+
+    # 扩展欧几里得算法
+    def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
+        if a == 0:
+            return (b, 0, 1)
+        else:
+            g, y, k = extended_gcd(b % a, a)
+            return (g, k - (b // a) * y, y)
+
+    g, y, _ = extended_gcd(x, m)
+    if g != 1:
+        raise ValueError(f"{x} 在模 {m} 下无逆元（gcd({x}, {m}) = {g}）")
+    else:
+        return y % m  # 确保结果在 [0, m-1] 范围内
+    
+
+def automorphism(f: np.ndarray, k: int) -> np.ndarray:
+    """f(X)->f(X^k)"""
+    assert f.ndim == 1
+    N = f.shape[0]
+    result = np.zeros((N,))
+    for i in range(N):
+        j = i*k%(2*N)
+        if j >= N:
+            result[j-N] -= f[i]
+        else:
+            result[j] += f[i]
+    return result

@@ -5,53 +5,10 @@ import numpy as np
 from .tweak import polynomial_shift_vector, tweak_for_pt_row
 from .park_scheme_basic import CryptedTextCol, CryptedTextRow, row2col
 from .key_switch import KeySwitchingKey, key_switch
-
-def mod_inverse(x: int, m: int) -> int:
-    """
-    计算 x 在模 m 下的乘法逆元（即 y 满足 x * y ≡ 1 mod m）。
-
-    参数:
-        x: 整数，要求 0 < x < m
-        m: 模数（正整数）
-
-    返回:
-        y: x 的模逆元（整数）
-
-    抛出:
-        ValueError: 如果 x 和 m 不互质（无逆元）或输入不合法
-    """
-    if x <= 0 or x >= m:
-        raise ValueError("x 必须满足 0 < x < m")
-    if m <= 1:
-        raise ValueError("m 必须是大于 1 的正整数")
-
-    # 扩展欧几里得算法
-    def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
-        if a == 0:
-            return (b, 0, 1)
-        else:
-            g, y, k = extended_gcd(b % a, a)
-            return (g, k - (b // a) * y, y)
-
-    g, y, _ = extended_gcd(x, m)
-    if g != 1:
-        raise ValueError(f"{x} 在模 {m} 下无逆元（gcd({x}, {m}) = {g}）")
-    else:
-        return y % m  # 确保结果在 [0, m-1] 范围内
+from . import math_utils
     
 
-def replace(f: np.ndarray, k: int) -> np.ndarray:
-    """f(X)->f(X^k)"""
-    assert f.ndim == 1
-    N = f.shape[0]
-    result = np.zeros((N,))
-    for i in range(N):
-        j = i*k%(2*N)
-        if j >= N:
-            result[j-N] -= f[i]
-        else:
-             result[j] += f[i]
-    return result
+
 
 def plaintext_transpose(mat: np.ndarray):
     """Park CMT的明文版本，理论上应当返回N*mat.T，仅用于算法演示，不作实际用途"""
@@ -63,10 +20,10 @@ def plaintext_transpose(mat: np.ndarray):
     # 2: aux2 = TWEAK(N, aux1)
     aux2 = tweak_for_pt_row(N, N, aux1)
     # 3.1: 重排下标
-    aux3 = [aux2[(mod_inverse(2*t+1, 2*N)-1)//2] for t in range(N)]
+    aux3 = [aux2[(math_utils.mod_inverse(2*t+1, 2*N)-1)//2] for t in range(N)]
     # 3.2：除N（略）
     # 4: m_t = m_t(X^{2t+1})
-    aux4 = [replace(aux3[t], 2*t+1) for t in range(N)]    # 这一步对于CMT来说是困难的
+    aux4 = [math_utils.automorphism(aux3[t], 2*t+1) for t in range(N)]    # 这一步对于CMT来说是困难的
     # 5: TWEAK
     aux5 = tweak_for_pt_row(N, N, np.stack(aux4))
     # 6 final
@@ -102,8 +59,8 @@ def ciphertext_transpose_c2r(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
     aux2_a = tweak_for_pt_row(N, N, aux1_a)
     aux2_b = tweak_for_pt_row(N, N, aux1_b)
     # 3.1: 重排下标
-    aux3_a = [aux2_a[(mod_inverse(2*t+1, 2*N)-1)//2] for t in range(N)]
-    aux3_b = [aux2_b[(mod_inverse(2*t+1, 2*N)-1)//2] for t in range(N)]
+    aux3_a = [aux2_a[(math_utils.mod_inverse(2*t+1, 2*N)-1)//2] for t in range(N)]
+    aux3_b = [aux2_b[(math_utils.mod_inverse(2*t+1, 2*N)-1)//2] for t in range(N)]
     # 3.2：除N（略）
     # 4: m_t = m_t(X^{2t+1})，这一步对于CMT来说是困难的
     
@@ -115,8 +72,8 @@ def ciphertext_transpose_c2r(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
         a = aux3_a[i]
         b = aux3_b[i]
         # 分别代入
-        a = replace(a, 2*i+1)
-        b = replace(b, 2*i+1)
+        a = math_utils.automorphism(a, 2*i+1)
+        b = math_utils.automorphism(b, 2*i+1)
         # 现在(a,b)是一个用sk'=sk(X^{2i+1})加密的密钥
         # 需要切换密钥
         # TODO: 有没有可能，i==0的时候不需要切换密钥？
@@ -168,7 +125,7 @@ def cmt_test():
     )
     pt = PlainText(mat, ctx)
     sk = secret_key_gen(ctx)
-    sks = [replace(sk.s, 2*i+1) for i in range(N)]
+    sks = [math_utils.automorphism(sk.s, 2*i+1) for i in range(N)]
     sks = [SecretKey(s) for s in sks]
     ksks = [ksk_gen(sks[i], sk, 0, 2, 30, ctx, add_noise=False) for i in range(N)]
     pk = public_key_gen(sk, ctx, add_noise=False)

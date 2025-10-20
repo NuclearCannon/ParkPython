@@ -38,6 +38,10 @@ class BigIntMatrix:
         return BigIntMatrix(np.zeros(shape=shape, dtype=object))
     
     @classmethod
+    def randint(cls, low, high, shape: tuple):
+        return BigIntMatrix.from_numpy(np.random.randint(low, high, shape))
+    
+    @classmethod
     def from_numpy(cls, array: np.ndarray):
         if not array.dtype in [np.int64, np.int32]:
             raise ValueError(f"from numpy: dtype is {array.dtype}")
@@ -46,6 +50,14 @@ class BigIntMatrix:
         for indices in product(*[range(dim) for dim in shape]):
             res[indices] = int(array[indices])
         return BigIntMatrix(res)
+    
+    @classmethod
+    def stack(cls, rows: list):
+        for row in rows:
+            assert isinstance(row, BigIntMatrix)
+            assert row.ndim == 1
+        rows_np = [row.buf for row in rows]
+        return BigIntMatrix(np.stack(rows_np))
     
     def __getitem__(self, key):
         """
@@ -62,8 +74,13 @@ class BigIntMatrix:
         # TODO: 改进实现？
         if isinstance(key, (Integral, tuple)):
             result = self.buf[key]
-            assert isinstance(result, int)
-            return result
+            if isinstance(result, int):
+                return result
+            elif isinstance(result, np.ndarray):
+                return BigIntMatrix(result)
+            else:
+                assert False, "Panic!"
+            
         if isinstance(key, slice):
             return BigIntMatrix(self.buf[key])
         raise TypeError(f"BigIntMatrix.__getitem__: type(key)=={type(key)}")
@@ -108,6 +125,11 @@ class BigIntMatrix:
         """乘以整数"""
         assert isinstance(q, int)
         return BigIntMatrix(self.buf * q)
+    
+    def __floordiv__(self, q: int):
+        """除以整数"""
+        assert isinstance(q, int)
+        return BigIntMatrix(self.buf // q)
 
     def __add__(self, q: "int|BigIntMatrix"):
         """加上整数或者矩阵"""
@@ -134,6 +156,9 @@ class BigIntMatrix:
     def mod_to(self, q: int):
         half = q//2
         return (self+half)%q - half
+    
+    
+
 
 
     def abs_max(self) -> int:
@@ -159,3 +184,17 @@ class BigIntMatrix:
 
     def __str__(self):
         return f"BigIntMatrix(\n{self.buf}\n)"
+    
+    def copy(self):
+        return BigIntMatrix(self.buf.copy())
+    
+    def reshape(self, shape):
+        return BigIntMatrix(self.buf.reshape(shape))
+    
+    def __eq__(self, value: "int|BigIntMatrix") -> bool:
+        if isinstance(value, int):
+            return (self.buf == value).all()
+        elif isinstance(value, BigIntMatrix):
+            return (self.buf == value.buf).all()
+        else:
+            raise TypeError("")

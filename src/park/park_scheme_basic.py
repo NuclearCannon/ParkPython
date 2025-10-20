@@ -1,6 +1,5 @@
 # 定义明文和密文类
-import numpy as np
-from . import math_utils
+from . import math_utils, BigIntMatrix
 
 class ParkContext(object):
     """定义Park方案下的上下文定义，如N的取值"""
@@ -18,7 +17,7 @@ class ParkContext(object):
 
 class PlainText(object):
     """明文矩阵"""
-    def __init__(self, mat: np.ndarray, context: ParkContext):
+    def __init__(self, mat: BigIntMatrix, context: ParkContext):
         assert mat.ndim == 2
         self.mat = mat
         self.context = context
@@ -31,10 +30,10 @@ class PlainText(object):
 
 class CryptedText:
     """密文矩阵"""
-    def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
+    def __init__(self, a: BigIntMatrix, b: BigIntMatrix, context: ParkContext, mod: int):
         assert a.ndim == b.ndim == 2
         assert a.shape[0] == b.shape[0]
-        assert a.shape[1] == b.shape[1] == context.N
+        assert a.shape[1] == b.shape[1]
         self.a = a
         self.b = b
         self.context = context
@@ -64,14 +63,16 @@ class CryptedText:
 
 class CryptedTextRow(CryptedText):
     """密文矩阵-行优先"""
-    def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
+    def __init__(self, a: BigIntMatrix, b: BigIntMatrix, context: ParkContext, mod: int):
+        assert a.shape[1] == b.shape[1] == context.N
         super().__init__(a,b,context,mod)
 
 
 
 class CryptedTextCol(CryptedText):
     """密文矩阵-列优先"""
-    def __init__(self, a: np.ndarray, b: np.ndarray, context: ParkContext, mod: int):
+    def __init__(self, a: BigIntMatrix, b: BigIntMatrix, context: ParkContext, mod: int):
+        assert a.shape[0] == b.shape[0] == context.N
         super().__init__(a,b,context,mod)
 
 

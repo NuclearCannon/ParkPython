@@ -8,7 +8,7 @@ def hwt(h: int, n: int) -> np.ndarray:
     """
     生成一个长度为n的一维ndarray，其中h个随机位置有随机值（-1或+1），其余位置为0
     """
-    arr = np.zeros(n)
+    arr = np.zeros(n, dtype=int)
     indices = np.random.choice(n, size=h, replace=False)
     values = np.random.choice([-1, 1], size=h)
     arr[indices] = values
@@ -24,7 +24,7 @@ def zo(n: int, rho: float) -> np.ndarray:
     # 生成均匀随机数 [0, 1)
     uniform_samples = np.random.random(n)
     # 初始化数组为全零
-    arr = np.zeros(n)
+    arr = np.zeros(n, dtype=int)
     # 以概率 rho/2 设为 +1
     arr[uniform_samples < rho / 2] = 1
     # 以概率 rho/2 设为 -1

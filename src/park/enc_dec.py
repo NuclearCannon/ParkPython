@@ -1,6 +1,4 @@
 # 定义加密和解密
-import numpy as np
-
 from . import math_utils, BigIntMatrix
 from .park_scheme_basic import ParkContext, PlainText, CryptedTextCol, CryptedTextRow
 from .park_key import PublicKey, SecretKey, secret_key_gen, public_key_gen
@@ -13,11 +11,14 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False)
     pt_size = pt.size()
     pt_shape = pt.shape()   # (条数, N)
     assert pt_shape[1] == N
-
-    V = math_utils.zo(n=pt_size, rho=0.5).reshape(pt_shape) if not b_only else np.zeros((N,N),dtype=int)
-    V = BigIntMatrix.from_numpy(V)
-    A = V @ pk.a_toep
-    B = V @ pk.b_toep + pt.mat
+    if b_only:
+        A = BigIntMatrix.zeros((N,N))
+        B = pt.mat.copy()
+    else:
+        V = math_utils.zo(n=pt_size, rho=0.5).reshape(pt_shape)
+        V = BigIntMatrix.from_numpy(V)
+        A = V @ pk.a_toep
+        B = V @ pk.b_toep + pt.mat
     if add_noise:
         A += math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
         B += math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
@@ -52,8 +53,7 @@ def enc_dec_test():
     ctx = ParkContext(16, h=5, sigma=4, mod_chain=[9999])
 
     for i in range(100):
-        mat = np.random.randint(0, 1000, (16, 16))
-        mat = BigIntMatrix.from_numpy(mat)
+        mat = BigIntMatrix.randint(0, 1000, (16, 16))
         pt = PlainText(mat, ctx)
         sk = secret_key_gen(ctx)
         pk = public_key_gen(sk, ctx, add_noise=False)
@@ -72,8 +72,7 @@ def enc_dec_test():
 def enc_dec_test_2():
     ctx = ParkContext(16, h=5, sigma=4, mod_chain=[9999])
     for i in range(100):
-        mat = np.random.randint(0, 1000, (10, 16))
-        mat = BigIntMatrix.from_numpy(mat)
+        mat = BigIntMatrix.randint(0, 1000, (10, 16))
         pt = PlainText(mat, ctx)
         sk = secret_key_gen(ctx)
         pk = public_key_gen(sk, ctx, add_noise=False)
@@ -84,8 +83,7 @@ def enc_dec_test_2():
             print(e)
             raise ValueError("error is too high!")
     for i in range(100):
-        mat = np.random.randint(0, 1000, (16, 10))
-        mat = BigIntMatrix.from_numpy(mat)
+        mat = BigIntMatrix.randint(0, 1000, (16, 10))
         pt = PlainText(mat, ctx)
         sk = secret_key_gen(ctx)
         pk = public_key_gen(sk, ctx, add_noise=False)

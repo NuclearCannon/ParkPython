@@ -4,6 +4,9 @@ import math
 from itertools import product
 
 def check_all_int(array: np.ndarray):
+    assert array.dtype == object
+    if array.size == 0:
+        return True
     is_int_array = np.vectorize(lambda x: isinstance(x, int))(array)
     return is_int_array.all()
 
@@ -85,6 +88,17 @@ class BigIntMatrix:
             return BigIntMatrix(self.buf[key])
         raise TypeError(f"BigIntMatrix.__getitem__: type(key)=={type(key)}")
     
+    def get_row(self, row_idx: int):
+        """如果getitem[i,:]会导致类型识别问题，可以使用这个"""
+        assert self.ndim == 2
+        return BigIntMatrix(self.buf[row_idx, :])
+    
+    def get_col(self, col_idx: int):
+        """如果getitem[:,i]会导致类型识别问题，可以使用这个"""
+        assert self.ndim == 2
+        return BigIntMatrix(self.buf[:, col_idx])
+    
+
     def __setitem__(self, key, value):
         """
         修改元素或子矩阵
@@ -95,19 +109,15 @@ class BigIntMatrix:
                 tuple: 仅当len(type)==self.ndim()时有效，表示修改这个坐标上的元素
                 slice: 这会返回一个新的BigIntMatrix对象，它和本对象共享缓冲区，然后它会从目标位置拷贝
         """
-        if isinstance(key, (Integral, tuple)):
-            assert isinstance(value, int)
+        if isinstance(value, int):
             self.buf[key] = value
-        elif isinstance(key, slice):
-            if isinstance(value, np.ndarray):
-                assert check_all_int(value)
-                self.buf[key] = value
-            elif isinstance(value, BigIntMatrix):
-                self.buf[key] = value.buf
-            else:
-                raise TypeError(f"BigIntMatrix.__setitem__: type(value)=={type(value)}")
+        elif isinstance(value, np.ndarray):
+            assert check_all_int(value)
+            self.buf[key] = value
+        elif isinstance(value, BigIntMatrix):
+            self.buf[key] = value.buf
         else:
-            raise TypeError(f"BigIntMatrix.__setitem__: type(key)=={type(key)}")
+            raise TypeError(f"BigIntMatrix.__setitem__: type(value)=={type(value)}")
     
     def __matmul__(self, other):
         """矩阵乘法"""
@@ -136,7 +146,7 @@ class BigIntMatrix:
         if isinstance(q, int):
             return BigIntMatrix(self.buf + q)
         elif isinstance(q, BigIntMatrix):
-            assert self.shape == q.shape
+            assert self.shape == q.shape, f"left.shape={self.shape} but right.shape={q.shape}"
             return BigIntMatrix(self.buf + q.buf)
         else:
             raise TypeError(f"type(q)=={type(q)}")
@@ -198,3 +208,14 @@ class BigIntMatrix:
             return (self.buf == value.buf).all()
         else:
             raise TypeError("")
+        
+    def to_list(self) -> list[int]:
+        """转为列表，方便多项式操作"""
+        return self.buf.tolist()
+    
+    @classmethod
+    def from_list(cls, list_ints: list):
+        return BigIntMatrix(np.array(list_ints, dtype=object))
+    
+    def roll(self, k):
+        return BigIntMatrix(np.roll(self.buf, k))

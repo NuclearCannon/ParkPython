@@ -1,6 +1,6 @@
 
 import numpy as np
-
+from . import BigIntMatrix
 # 对于正整数，$HWT(h)$是一个集合，它包含了有符号二分向量 in $\{0,\pm 1\}^N$，它的汉明重量是确切的h。
 
 
@@ -188,15 +188,15 @@ def mod_inverse(x: int, m: int) -> int:
         return y % m  # 确保结果在 [0, m-1] 范围内
     
 
-def automorphism(f: np.ndarray, k: int) -> np.ndarray:
+def automorphism(f: BigIntMatrix, k: int) -> BigIntMatrix:
     """f(X)->f(X^k)"""
     assert f.ndim == 1
     N = f.shape[0]
-    result = np.zeros((N,))
+    result = [0]*N
     for i in range(N):
         j = i*k%(2*N)
         if j >= N:
             result[j-N] -= f[i]
         else:
             result[j] += f[i]
-    return result
+    return BigIntMatrix.from_list(result)

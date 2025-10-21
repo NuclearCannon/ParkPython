@@ -1,5 +1,4 @@
 from .park_scheme_basic import *
-import numpy as np
 from . import math_utils, BigIntMatrix
 
 def toep(poly: BigIntMatrix) -> BigIntMatrix:

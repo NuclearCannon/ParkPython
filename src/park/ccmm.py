@@ -1,9 +1,8 @@
 # 矩阵乘法
-import numpy as np
 from .park_scheme_basic import CryptedTextCol, CryptedTextRow, row2col, col2row
 from .cmt import ciphertext_transpose_r2c, ciphertext_transpose_c2r
 from .key_switch import KeySwitchingKey, key_switch
-from . import math_utils
+from . import math_utils, BigIntMatrix
 
 
 def ciphertext_mult_crr(
@@ -26,7 +25,7 @@ def ciphertext_mult_crr(
     # hat{A}, hat{B} = CMT(A=M00, B=[0])
     ct_1 = ciphertext_transpose_c2r(
         CryptedTextCol(
-            a=M00, b=np.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
+            a=M00, b=BigIntMatrix.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
     ).scale(1,N)
@@ -35,7 +34,7 @@ def ciphertext_mult_crr(
     # check{A}, check{B} = CMT(A=M01, B=[0])
     ct_2 = ciphertext_transpose_c2r(
         CryptedTextCol(
-            a=M01, b=np.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
+            a=M01, b=BigIntMatrix.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
     ).scale(1,N)
@@ -46,14 +45,14 @@ def ciphertext_mult_crr(
     B3 = []
     for i in range(N):
         A3row, B3row = key_switch(
-            ct_a=A1[i,:],
-            ct_b=np.zeros((N,)),
+            ct_a=A1.get_row(i),
+            ct_b=BigIntMatrix.zeros((N,)),
             ksk=ksk_s2_to_s,
         )
         A3.append(A3row)
         B3.append(B3row)
-    A3 = np.stack(A3)
-    B3 = np.stack(B3)
+    A3 = BigIntMatrix.stack(A3)
+    B3 = BigIntMatrix.stack(B3)
 
     Aw = A3+B1+A2+M10
     Bw = B2+M11+B3
@@ -86,8 +85,8 @@ def ccmm_test():
     from .enc_dec import encrypt_col_wise, decrypt_col_wise, encrypt_row_wise, decrypt_row_wise
     from . import math_utils
     N = 4
-    mat1 = np.random.randint(0, 100, (N,N))
-    mat2 = np.random.randint(0, 100, (N,N))
+    mat1 = BigIntMatrix.randint(0, 100, (N,N))
+    mat2 = BigIntMatrix.randint(0, 100, (N,N))
     ctx = ParkContext(
         N=N,
         h=N//2,
@@ -111,9 +110,7 @@ def ccmm_test():
     ct2 = encrypt_row_wise(pt2, pk, add_noise=False, b_only=False)   
     # 
     ksk_s2 = ksk_gen(
-        SecretKey(
-            math_utils.poly_mult(sk.s, sk.s),
-        ),
+        SecretKey(sk.s.poly_mult(sk.s)),
         sk,
         0, 2, 30, ctx, add_noise=False
     )
@@ -121,7 +118,7 @@ def ccmm_test():
     ct3 = ciphertext_mult_rrr(ct1, ct2, ksks, ksk_s2)
     res = decrypt_row_wise(ct3, sk)
 
-    print("error:", np.max(np.abs(res - (mat1 @ mat2))))
+    print("error:", (res - (mat1 @ mat2)).abs_max())
 
     
 

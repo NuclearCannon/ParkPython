@@ -18,14 +18,15 @@ print("test park ccmm")
 # 配置各参数
 
 
-N = 16          # 矩阵边长
-mat_bound = 10  # 原始浮点数明文的每一位的绝对值的上限
-Delta = 1000
-add_noise_pk = True
-add_noise_ksk = False
-add_noise_enc = True
+N = 4          # 矩阵边长
+mat_bound = 100  # 原始浮点数明文的每一位的绝对值的上限
+Delta = 100000
+add_noise_pk = False
+add_noise_ksks = True
+add_noise_s2 = False
+add_noise_enc = False
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
-Q = 999999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
+Q = 999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 ksk_T = 2
 ksk_L = int(math.log(Q, ksk_T))+3
 
@@ -41,14 +42,14 @@ ctx = ParkContext(
 sk = secret_key_gen(ctx)
 sks = [math_utils.automorphism(sk.s, 2*i+1) for i in range(N)]
 sks = [SecretKey(s) for s in sks]
-ksks = [ksk_gen(sks[i], sk, 0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksk) for i in range(N)]
+ksks = [ksk_gen(sks[i], sk, 0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksks) for i in range(N)]  # 有问题啊
 pk = public_key_gen(sk, ctx, add_noise=add_noise_pk)
 ksk_s2 = ksk_gen(
     SecretKey(
         sk.s.poly_mult(sk.s)
     ),
     sk,
-    0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksk
+    0, ksk_T, ksk_L, ctx, add_noise=add_noise_s2
 )
 
 # 生成初始矩阵

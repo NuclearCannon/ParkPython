@@ -12,7 +12,7 @@ from src.park.key_switch import ksk_gen
 from src.park.enc_dec import encrypt_col_wise, decrypt_col_wise, encrypt_row_wise, decrypt_row_wise
 from src.park import math_utils
 from src.park.ccmm import ciphertext_mult_rrr
-
+from src.big_int_matrix import BigIntMatrix
 print("test park ccmm")
 
 # 配置各参数
@@ -20,7 +20,10 @@ print("test park ccmm")
 
 N = 16          # 矩阵边长
 mat_bound = 10  # 原始浮点数明文的每一位的绝对值的上限
-Delta = 1  # 缩放因子
+Delta = 1000
+add_noise_pk = True
+add_noise_ksk = False
+add_noise_enc = True
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 Q = 999999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 ksk_T = 2
@@ -38,42 +41,51 @@ ctx = ParkContext(
 sk = secret_key_gen(ctx)
 sks = [math_utils.automorphism(sk.s, 2*i+1) for i in range(N)]
 sks = [SecretKey(s) for s in sks]
-ksks = [ksk_gen(sks[i], sk, 0, ksk_T, ksk_L, ctx, add_noise=False) for i in range(N)]
-pk = public_key_gen(sk, ctx, add_noise=False)
+ksks = [ksk_gen(sks[i], sk, 0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksk) for i in range(N)]
+pk = public_key_gen(sk, ctx, add_noise=add_noise_pk)
 ksk_s2 = ksk_gen(
     SecretKey(
-        math_utils.poly_mult(sk.s, sk.s),
+        sk.s.poly_mult(sk.s)
     ),
     sk,
-    0, 2, 30, ctx, add_noise=False
+    0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksk
 )
 
 # 生成初始矩阵
-# mat1_f = np.random.uniform(-mat_bound, mat_bound, (N,N))
-# mat2_f = np.random.uniform(-mat_bound, mat_bound, (N,N))
 
-mat1_f = np.random.randint(0, mat_bound, (N,N))
-mat2_f = np.random.randint(0, mat_bound, (N,N))
+# mat1_f = np.random.randint(0, mat_bound, (N,N)).astype(float)
+# mat2_f = np.random.randint(0, mat_bound, (N,N)).astype(float)
 
-# 乘以缩放因子后取整
-mat1 = np.round(Delta * mat1_f).astype(int)
-mat2 = np.round(Delta * mat1_f).astype(int)
+mat1_f = (2*np.random.random((N,N))-1)*mat_bound
+mat2_f = (2*np.random.random((N,N))-1)*mat_bound
+
+mat1_r = np.round(mat1_f * Delta).astype(int)
+mat2_r = np.round(mat2_f * Delta).astype(int)
+
+assert np.max(np.abs(mat1_r.astype(float)/Delta - mat1_f)) < 0.1    # 确保四舍五入过程不引发问题
+assert np.max(np.abs(mat2_r.astype(float)/Delta - mat2_f)) < 0.1
+
+
+mat1 = BigIntMatrix.from_numpy(mat1_r)
+mat2 = BigIntMatrix.from_numpy(mat2_r)
 
 # 构造明文对象
 pt1 = PlainText(mat1, ctx)
 pt2 = PlainText(mat2, ctx)
 
 # 加密
-ct1 = encrypt_row_wise(pt1, pk, add_noise=False, b_only=False)
-ct2 = encrypt_row_wise(pt2, pk, add_noise=False, b_only=False)
+ct1 = encrypt_row_wise(pt1, pk, add_noise=add_noise_enc, b_only=False)
+ct2 = encrypt_row_wise(pt2, pk, add_noise=add_noise_enc, b_only=False)
 
 # 相乘
 ct3 = ciphertext_mult_rrr(ct1, ct2, ksks, ksk_s2)
 mat_result = decrypt_row_wise(ct3, sk)
+mat_result = np.array(mat_result.to_list(), dtype=float)
+mat_result /= (Delta**2)
 
-mat_result = mat_result/(Delta*Delta)   # mat_result = (Delta*mat1)@(Delta*mat2), 得除以Delta^2才能恢复成正确的结果
-mat_correct = mat1 @ mat2               # 标准结果
+mat_correct = mat1_f @ mat2_f               # 标准结果
+error = mat_result - mat_correct
 
-print("error:", np.max(np.abs(mat_result - mat_correct)))
-
-print((mat_result - mat_correct).astype(int))
+print("error:")
+print(error)
+print("max(error):", np.max(np.abs(error)))

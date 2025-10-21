@@ -119,7 +119,7 @@ class BigIntMatrix:
         else:
             raise TypeError(f"BigIntMatrix.__setitem__: type(value)=={type(value)}")
     
-    def __matmul__(self, other):
+    def __matmul__(self, other) -> "BigIntMatrix":
         """矩阵乘法"""
         assert isinstance(other, BigIntMatrix), f"type(other)={type(other)}"
         return BigIntMatrix(self.buf @ other.buf)

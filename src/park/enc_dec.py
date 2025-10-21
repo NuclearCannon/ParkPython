@@ -20,8 +20,12 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False)
         A = V @ pk.a_toep
         B = V @ pk.b_toep + pt.mat
     if add_noise:
-        A += math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
-        B += math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
+        E = math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
+        E = BigIntMatrix.from_numpy(E)
+        A += E
+        E = math_utils.discrete_gaussian(pt_size, sigma=pt.context.sigma, R=pt.context.error_bound).reshape(pt_shape)
+        E = BigIntMatrix.from_numpy(E)
+        B += E
     A = A % Q
     B = B % Q
     return CryptedTextRow(A, B, pt.context, pt.context.input_layer_mod())

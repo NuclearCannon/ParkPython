@@ -19,12 +19,12 @@ print("test park ccmm")
 
 
 N = 4          # 矩阵边长
-mat_bound = 100  # 原始浮点数明文的每一位的绝对值的上限
-Delta = 100
-add_noise_pk = False
-add_noise_ksks = False
-add_noise_s2 = False
-add_noise_enc = False
+mat_bound = 5  # 原始浮点数明文的每一位的绝对值的上限
+Delta = 1000
+add_noise_pk = True
+add_noise_ksks = True
+add_noise_s2 = True
+add_noise_enc = True
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 Q = 999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 ksk_T = 2
@@ -90,3 +90,7 @@ error = mat_result - mat_correct
 print("error:")
 print(error)
 print("max(error):", np.max(np.abs(error)))
+print("mat1@mat2(correct)")
+print(mat_correct)
+print("mat1@mat2(FHE)")
+print(mat_result)

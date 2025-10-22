@@ -2,12 +2,12 @@
 
 # 从TWEAK中借用向量左移
 from .tweak import polynomial_shift_vector, tweak_for_pt_row
-from .park_scheme_basic import CryptedTextCol, CryptedTextRow, row2col
+from .park_scheme_basic import CiphertextCol, CiphertextRow, row2col
 from .key_switch import KeySwitchingKey, key_switch
 from . import math_utils, BigIntMatrix
     
 
-def ciphertext_transpose_c2r(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
+def ciphertext_transpose_c2r(ct: CiphertextCol, ksks: list[KeySwitchingKey]):
     """
     将一个列优先密文转化为行优先密文，副作用是会乘以N。这个过程涉及Key Switching，因此存在额外的噪声
     ct: 你要转置的那个密文
@@ -63,7 +63,7 @@ def ciphertext_transpose_c2r(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
     aux6_a = BigIntMatrix.stack(aux6_a)
     aux6_b = BigIntMatrix.stack(aux6_b)
     # 构造结果
-    return CryptedTextRow(
+    return CiphertextRow(
         a=aux6_a,
         b=aux6_b,
         context=ct.context,
@@ -71,7 +71,7 @@ def ciphertext_transpose_c2r(ct: CryptedTextCol, ksks: list[KeySwitchingKey]):
     )
 
 
-def ciphertext_transpose_r2c(ct: CryptedTextRow, ksks: list[KeySwitchingKey]) -> CryptedTextCol:
+def ciphertext_transpose_r2c(ct: CiphertextRow, ksks: list[KeySwitchingKey]) -> CiphertextCol:
     return row2col(ciphertext_transpose_c2r(row2col(ct),ksks))
     
     

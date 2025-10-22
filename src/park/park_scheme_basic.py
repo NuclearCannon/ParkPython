@@ -28,7 +28,7 @@ class PlainText(object):
     def size(self):
         return self.mat.size
 
-class CryptedText:
+class Ciphertext:
     """密文矩阵"""
     def __init__(self, a: BigIntMatrix, b: BigIntMatrix, context: ParkContext, mod: int):
         assert a.ndim == b.ndim == 2
@@ -61,7 +61,7 @@ class CryptedText:
 
 
 
-class CryptedTextRow(CryptedText):
+class CiphertextRow(Ciphertext):
     """密文矩阵-行优先"""
     def __init__(self, a: BigIntMatrix, b: BigIntMatrix, context: ParkContext, mod: int):
         assert a.shape[1] == b.shape[1] == context.N
@@ -69,23 +69,23 @@ class CryptedTextRow(CryptedText):
 
 
 
-class CryptedTextCol(CryptedText):
+class CiphertextCol(Ciphertext):
     """密文矩阵-列优先"""
     def __init__(self, a: BigIntMatrix, b: BigIntMatrix, context: ParkContext, mod: int):
         assert a.shape[0] == b.shape[0] == context.N
         super().__init__(a,b,context,mod)
 
 
-def row2col(ct: CryptedTextRow) -> CryptedTextCol:
-    return CryptedTextCol(
+def row2col(ct: CiphertextRow) -> CiphertextCol:
+    return CiphertextCol(
         a=ct.a.T,
         b=ct.b.T,
         context=ct.context,
         mod=ct.mod
     )
 
-def col2row(ct: CryptedTextCol) -> CryptedTextRow:
-    return CryptedTextRow(
+def col2row(ct: CiphertextCol) -> CiphertextRow:
+    return CiphertextRow(
         a=ct.a.T,
         b=ct.b.T,
         context=ct.context,

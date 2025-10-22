@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 import numpy as np
 import math
-from src.park.park_scheme_basic import ParkContext, PlainText, CryptedTextRow
+from src.park.park_scheme_basic import ParkContext, PlainText, CiphertextRow
 from src.park.park_key import secret_key_gen, SecretKey, public_key_gen
 from src.park.key_switch import ksk_gen, key_switch
 from src.park.enc_dec import encrypt_col_wise, decrypt_col_wise, encrypt_row_wise, decrypt_row_wise
@@ -30,7 +30,7 @@ ct1_a, ct1_b = ct1.a.reshape((N,)), ct1.b.reshape((N,))
 ct2_a, ct2_b = key_switch(ct1_a, ct1_b, ksk)
 ct2_a = ct2_a.reshape((1,N))
 ct2_b = ct2_b.reshape((1,N))
-ct2 = CryptedTextRow(ct2_a,ct2_b,ctx,ct1.mod)
+ct2 = CiphertextRow(ct2_a,ct2_b,ctx,ct1.mod)
 res = decrypt_row_wise(ct2, sk2)
 res2 = decrypt_row_wise(ct1, sk1)
 

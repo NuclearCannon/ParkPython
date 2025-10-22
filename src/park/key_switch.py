@@ -1,10 +1,10 @@
 from .park_key import SecretKey, public_key_gen
 from .enc_dec import encrypt_row_wise
-from .park_scheme_basic import PlainText, ParkContext, CryptedTextRow
+from .park_scheme_basic import PlainText, ParkContext, CiphertextRow
 from . import BigIntMatrix
 
 class KeySwitchingKey:
-    def __init__(self, T, L, Q, ct: CryptedTextRow) -> None:
+    def __init__(self, T, L, Q, ct: CiphertextRow) -> None:
         self.T = T
         self.L = L
         self.ct = ct
@@ -84,7 +84,7 @@ def key_switch_test():
     ct2_a, ct2_b = key_switch(ct1_a, ct1_b, ksk)
     ct2_a = ct2_a.reshape((1,N))
     ct2_b = ct2_b.reshape((1,N))
-    ct2 = CryptedTextRow(ct2_a,ct2_b,ctx,ct1.mod)
+    ct2 = CiphertextRow(ct2_a,ct2_b,ctx,ct1.mod)
     res = decrypt_row_wise(ct2, sk2)
     print((mat-res).abs_max())
     print(mat)

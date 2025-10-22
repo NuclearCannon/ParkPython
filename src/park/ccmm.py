@@ -1,16 +1,16 @@
 # 矩阵乘法
-from .park_scheme_basic import CryptedTextCol, CryptedTextRow, row2col, col2row
+from .park_scheme_basic import CiphertextCol, CiphertextRow, row2col, col2row
 from .cmt import ciphertext_transpose_r2c, ciphertext_transpose_c2r
 from .key_switch import KeySwitchingKey, key_switch
 from . import math_utils, BigIntMatrix
 
 
 def ciphertext_mult_crr(
-        ct_u: CryptedTextCol, 
-        ct_v: CryptedTextRow,
+        ct_u: CiphertextCol, 
+        ct_v: CiphertextRow,
         ksks_transpose: list[KeySwitchingKey],
         ksk_s2_to_s: KeySwitchingKey,
-    ) -> CryptedTextRow:
+    ) -> CiphertextRow:
     N = ct_u.context.N
     Q = ct_u.mod
     Au = ct_u.a
@@ -24,7 +24,7 @@ def ciphertext_mult_crr(
 
     # hat{A}, hat{B} = CMT(A=M00, B=[0])
     ct_1 = ciphertext_transpose_c2r(
-        CryptedTextCol(
+        CiphertextCol(
             a=M00, b=BigIntMatrix.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
@@ -33,7 +33,7 @@ def ciphertext_mult_crr(
 
     # check{A}, check{B} = CMT(A=M01, B=[0])
     ct_2 = ciphertext_transpose_c2r(
-        CryptedTextCol(
+        CiphertextCol(
             a=M01, b=BigIntMatrix.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
@@ -56,17 +56,17 @@ def ciphertext_mult_crr(
 
     Aw = A3+B1+A2+M10
     Bw = B2+M11+B3
-    ct_w = CryptedTextRow(
+    ct_w = CiphertextRow(
         a=Aw, b=Bw, context=ct_u.context, mod=ct_u.mod
     )
     return ct_w
 
 def ciphertext_mult_rrr(
-        ct_u: CryptedTextRow, 
-        ct_v: CryptedTextRow,
+        ct_u: CiphertextRow, 
+        ct_v: CiphertextRow,
         ksks_transpose: list[KeySwitchingKey],
         ksk_s2_to_s: KeySwitchingKey,
-    ) -> CryptedTextRow:
+    ) -> CiphertextRow:
     ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose)
     return ciphertext_mult_crr(
         ct_u=ct_u_c,

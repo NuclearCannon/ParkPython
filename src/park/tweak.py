@@ -1,5 +1,5 @@
 from . import math_utils, BigIntMatrix
-from . park_scheme_basic import CryptedTextCol, CryptedTextRow
+from . park_scheme_basic import CiphertextCol, CiphertextRow
 
 
 def polynomial_shift_vector(vector: BigIntMatrix, k: int) -> BigIntMatrix:
@@ -59,21 +59,21 @@ def tweak_for_pt_col(N, n, cts: BigIntMatrix) -> BigIntMatrix:
     return tweak_for_pt_row(N, n, cts.T).T
 
 
-def tweak_for_ct_row(ct: CryptedTextRow) -> CryptedTextRow:
+def tweak_for_ct_row(ct: CiphertextRow) -> CiphertextRow:
     a = ct.a
     b = ct.b
     N = ct.context.N
     a = tweak_for_pt_row(N, N, a)
     b = tweak_for_pt_row(N, N, b)
-    return CryptedTextRow(a,b,ct.context,ct.mod)
+    return CiphertextRow(a,b,ct.context,ct.mod)
 
-def tweak_for_ct_col(ct: CryptedTextCol) -> CryptedTextCol:
+def tweak_for_ct_col(ct: CiphertextCol) -> CiphertextCol:
     a = ct.a
     b = ct.b
     N = ct.context.N
     a = tweak_for_pt_col(N, N, a)
     b = tweak_for_pt_col(N, N, b)
-    return CryptedTextCol(a,b,ct.context,ct.mod)
+    return CiphertextCol(a,b,ct.context,ct.mod)
 
 
 def tweak_naive(n, N, m_list):

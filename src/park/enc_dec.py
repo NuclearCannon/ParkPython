@@ -1,6 +1,6 @@
 # 定义加密和解密
 from . import math_utils, BigIntMatrix
-from .park_scheme_basic import ParkContext, PlainText, CryptedTextCol, CryptedTextRow
+from .park_scheme_basic import ParkContext, PlainText, CiphertextCol, CiphertextRow
 from .park_key import PublicKey, SecretKey, secret_key_gen, public_key_gen
 
 
@@ -28,23 +28,23 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False)
         B += E
     A = A % Q
     B = B % Q
-    return CryptedTextRow(A, B, pt.context, pt.context.input_layer_mod())
+    return CiphertextRow(A, B, pt.context, pt.context.input_layer_mod())
 
 def encrypt_col_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False):
     """加密-列优先"""
     # 间接实现以提高代码复用
     pt_t = PlainText(pt.mat.T, pt.context)
     ct_r = encrypt_row_wise(pt_t, pk, add_noise, b_only)
-    return CryptedTextCol(ct_r.a.T, ct_r.b.T, pt.context, pt.context.input_layer_mod())
+    return CiphertextCol(ct_r.a.T, ct_r.b.T, pt.context, pt.context.input_layer_mod())
 
 
-def decrypt_row_wise(ct: CryptedTextRow, sk: SecretKey):
+def decrypt_row_wise(ct: CiphertextRow, sk: SecretKey):
     """解密-行优先"""
     res = ct.a @ sk.s_toep + ct.b
     res = res.mod_to(ct.mod)
     return res
 
-def decrypt_col_wise(ct: CryptedTextCol, sk: SecretKey):
+def decrypt_col_wise(ct: CiphertextCol, sk: SecretKey):
     """解密-列优先"""
     res = sk.s_toep.T @ ct.a + ct.b
     res = res.mod_to(ct.mod)

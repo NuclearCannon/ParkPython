@@ -18,15 +18,16 @@ print("test park ccmm")
 # 配置各参数
 
 
-N = 4          # 矩阵边长
-mat_bound = 5  # 原始浮点数明文的每一位的绝对值的上限
-Delta = 1000
+N = 16          # 矩阵边长
+mat_bound = 100  # 原始浮点数明文的每一位的绝对值的上限
+Delta = 10000000
 add_noise_pk = True
 add_noise_ksks = True
 add_noise_s2 = True
 add_noise_enc = True
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
-Q = 999_999_999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
+Q = 999_999_999_999_999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
+# HXC: 如果误差太大，那就是Delta太小；如果Delta调大了误差反而更大，那说明爆模数了，把模数调大！
 ksk_T = 2
 ksk_L = int(math.log(Q, ksk_T))+3
 

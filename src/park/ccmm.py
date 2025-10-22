@@ -28,7 +28,7 @@ def ciphertext_mult_crr(
             a=M00, b=BigIntMatrix.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
-    ).scale(1,N)
+    )
     A1, B1 = ct_1.a, ct_1.b
 
     # check{A}, check{B} = CMT(A=M01, B=[0])
@@ -37,7 +37,7 @@ def ciphertext_mult_crr(
             a=M01, b=BigIntMatrix.zeros((N,N)), context=ct_u.context, mod=ct_u.mod
         ),
         ksks=ksks_transpose
-    ).scale(1,N)
+    )
 
     A2, B2 = ct_2.a, ct_2.b
 
@@ -67,8 +67,7 @@ def ciphertext_mult_rrr(
         ksks_transpose: list[KeySwitchingKey],
         ksk_s2_to_s: KeySwitchingKey,
     ) -> CryptedTextRow:
-    N = ct_u.context.N
-    ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose).scale(1, N)
+    ct_u_c = ciphertext_transpose_r2c(ct_u, ksks_transpose)
     return ciphertext_mult_crr(
         ct_u=ct_u_c,
         ct_v=ct_v,

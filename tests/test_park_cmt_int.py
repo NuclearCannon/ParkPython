@@ -62,7 +62,7 @@ pt1 = PlainText(mat1, ctx)
 
 # 加密
 ct1 = encrypt_row_wise(pt1, pk, add_noise=add_noise_enc, b_only=False)  # if b_only, then error = 0
-ct2 = ciphertext_transpose_r2c(ct1.scale(1, N), ksks)
+ct2 = ciphertext_transpose_r2c(ct1, ksks)
 
 mat_result = decrypt_col_wise(ct2, sk)
 mat_result = np.array(mat_result.to_list(), dtype=int)

@@ -22,9 +22,9 @@ print("test park ccmm")
 N = 8          # 矩阵边长
 mat_bound = 100  # 原始浮点数明文的每一位的绝对值的上限
 Delta = 100000
-add_noise_pk = False
+add_noise_pk = True
 add_noise_ksks = True
-add_noise_enc = False
+add_noise_enc = True
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 Q = 999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 ksk_T = 2
@@ -42,7 +42,7 @@ ctx = ParkContext(
 sk = secret_key_gen(ctx)
 sks = [math_utils.automorphism(sk.s, 2*i+1) for i in range(N)]
 sks = [SecretKey(s) for s in sks]
-ksks = [ksk_gen(sks[i], sk, 0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksks) for i in range(N)]  # 有问题啊
+ksks = [ksk_gen(sks[i], sk, 0, ksk_T, ksk_L, ctx, add_noise=add_noise_ksks) for i in range(N)]
 pk = public_key_gen(sk, ctx, add_noise=add_noise_pk)
 
 

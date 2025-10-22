@@ -21,9 +21,9 @@ print("test park ccmm")
 
 N = 4          # 矩阵边长
 mat_bound = 100  # 原始浮点数明文的每一位的绝对值的上限
-add_noise_pk = False
+add_noise_pk = True
 add_noise_ksks = True
-add_noise_enc = False
+add_noise_enc = True
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 Q = 999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 ksk_T = 2
@@ -61,7 +61,7 @@ mat1 = BigIntMatrix.from_numpy(mat1_f)
 pt1 = PlainText(mat1, ctx)
 
 # 加密
-ct1 = encrypt_row_wise(pt1, pk, add_noise=add_noise_enc, b_only=False)  # if b_only, then error = 0
+ct1 = encrypt_row_wise(pt1, pk, add_noise=add_noise_enc, b_only=False)
 ct2 = ciphertext_transpose_r2c(ct1, ksks)
 
 mat_result = decrypt_col_wise(ct2, sk)

@@ -2,6 +2,7 @@ import numpy as np
 from numbers import Integral
 import math
 from itertools import product
+import random
 
 def check_all_int(array: np.ndarray):
     assert array.dtype == object
@@ -42,7 +43,10 @@ class BigIntMatrix:
     
     @classmethod
     def randint(cls, low, high, shape: tuple):
-        return BigIntMatrix.from_numpy(np.random.randint(low, high, shape))
+        r = BigIntMatrix.zeros(shape)
+        for indices in product(*[range(dim) for dim in shape]):
+            r[indices] = random.randint(low, high-1)
+        return r
     
     @classmethod
     def from_numpy(cls, array: np.ndarray):

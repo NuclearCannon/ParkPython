@@ -40,8 +40,7 @@ def secret_key_gen(context: ParkContext):
 def public_key_gen(sk: SecretKey, context: ParkContext, layer=-1, add_noise=True):
     """从私钥中生成公钥"""
     Q = context.mod_chain[layer]
-    a = math_utils.uniform_mod_q(context.N, Q)
-    a = BigIntMatrix.from_numpy(a)
+    a = BigIntMatrix.randint(0, Q, (context.N,))
     b = - (a.poly_mult(sk.s))
     if add_noise:
         e = math_utils.discrete_gaussian(context.N, context.sigma, context.error_bound)

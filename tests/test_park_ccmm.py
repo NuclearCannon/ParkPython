@@ -26,7 +26,7 @@ add_noise_ksks = True
 add_noise_s2 = True
 add_noise_enc = True
 # Q = 999999   # 模数。本代码仅做一次矩阵乘法，不切换模数
-Q = 999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
+Q = 999_999_999_999_999   # 模数。本代码仅做一次矩阵乘法，不切换模数
 ksk_T = 2
 ksk_L = int(math.log(Q, ksk_T))+3
 

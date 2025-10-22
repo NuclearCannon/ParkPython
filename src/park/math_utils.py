@@ -57,17 +57,6 @@ def discrete_gaussian(n: int, sigma: float, R: int) -> np.ndarray:
 
 
 
-def uniform_mod_q(n: int, q: int) -> np.ndarray:
-    """
-    生成长度为 n 的 ndarray，每个元素独立地从 [0, q) 的均匀分布中采样。
-    参数:
-        n: 数组长度
-        q: 模数（正整数）
-    返回:
-        长度为 n 的 ndarray，元素为 [0, q) 的均匀随机整数
-    """
-    return np.random.randint(0, q, size=n)
-
 
 def poly_mult(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """

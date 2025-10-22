@@ -12,7 +12,7 @@ def encrypt_row_wise(pt: PlainText, pk: PublicKey, add_noise=True, b_only=False)
     pt_shape = pt.shape()   # (条数, N)
     assert pt_shape[1] == N
     if b_only:
-        A = BigIntMatrix.zeros((N,N))
+        A = BigIntMatrix.zeros(pt_shape)
         B = pt.mat.copy()
     else:
         V = math_utils.zo(n=pt_size, rho=0.5).reshape(pt_shape)

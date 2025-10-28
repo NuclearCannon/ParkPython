@@ -32,3 +32,18 @@ def poly_mult_np_roll(a: np.ndarray, b: np.ndarray, q: int|None) -> np.ndarray:
     #     print(result)
     #     exit(-1)
     return result
+
+def poly_mult_np_convolve(a: np.ndarray, b: np.ndarray, q: int|None):
+    n = len(a)
+    c = np.convolve(a,b)
+    assert len(c) == 2*n-1
+    # c[i+j] = sum_{i,j}(c[i]+b[j])
+
+    c_lower = c[:n]
+    c_upper = c[n:]
+    assert len(c_upper) == n-1
+    c_lower[:n-1] -= c_upper
+    d = c_lower
+    # assert d == poly_mult_naive(a,b,q)
+    return d
+    

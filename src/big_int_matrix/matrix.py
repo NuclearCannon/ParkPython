@@ -186,7 +186,9 @@ class BigIntMatrix:
         a = self.buf    # np.ndarray, dtype=object(实为Python原生int，使用原生int是因为它无限长度)
         b = other.buf   # 同上
         # c = poly_mult.poly_mult_np_roll(a, b, None)
-        c = poly_mult.poly_mult_naive(a, b, None)
+        c = poly_mult.poly_mult_np_convolve(a, b, None)
+        # c = poly_mult.poly_mult_naive(a, b, None)
+
         return BigIntMatrix(c)
 
     def __str__(self):

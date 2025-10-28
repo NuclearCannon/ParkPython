@@ -3,12 +3,21 @@ from .enc_dec import encrypt_row_wise
 from .park_scheme_basic import PlainText, ParkContext, CiphertextRow
 from . import BigIntMatrix
 
+
 class KeySwitchingKey:
     def __init__(self, T, L, Q, ct: CiphertextRow) -> None:
         self.T = T
         self.L = L
         self.ct = ct
         self.Q = Q
+        # 保存ct的每一行的Toep
+        a_toep = []
+        b_toep = []
+        for i in range(L):
+            a_toep.append(self.ct.a.get_row(i).toep())
+            b_toep.append(self.ct.b.get_row(i).toep())
+        self.a_toep = a_toep
+        self.b_toep = b_toep
 
 
 def ksk_gen(sk_from: SecretKey, sk_to: SecretKey, layer, T, L, ctx: ParkContext, add_noise):
@@ -56,8 +65,11 @@ def key_switch(ct_a: BigIntMatrix, ct_b: BigIntMatrix, ksk: KeySwitchingKey):
     b_new = ct_b.copy()
     for i in range(L):
         # TODO: 性能优化点？
-        a_new += ct_a_split[i].poly_mult(ksk.ct.a[i,:])
-        b_new += ct_a_split[i].poly_mult(ksk.ct.b[i,:])
+        # 与其让ct_a_split[i]多项式地乘以ksk中第i条a，不如让后者成为Toep
+        # a_new += ct_a_split[i].poly_mult(ksk.ct.a[i,:])
+        # b_new += ct_a_split[i].poly_mult(ksk.ct.b[i,:])
+        a_new += ct_a_split[i] @ ksk.a_toep[i]
+        b_new += ct_a_split[i] @ ksk.b_toep[i]
 
     return a_new, b_new
 

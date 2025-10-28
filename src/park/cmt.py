@@ -45,7 +45,7 @@ def ciphertext_transpose_c2r(ct: CiphertextCol, ksks: list[KeySwitchingKey]):
         # 现在(a,b)是一个用sk'=sk(X^{2i+1})加密的密钥
         # 需要切换密钥
         # TODO: 有没有可能，i==0的时候不需要切换密钥？
-        a, b = key_switch(a, b, ksks[i])
+        a, b = key_switch(a, b, ksks[i])    # 这一步是耗时大头！
         aux4_a.append(a)
         aux4_b.append(b)
 

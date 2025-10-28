@@ -45,7 +45,6 @@ def key_switch(ct_a: BigIntMatrix, ct_b: BigIntMatrix, ksk: KeySwitchingKey):
     """执行Key Switch"""
     T = ksk.T
     L = ksk.L
-    # 我们会对ct中的第i条密文使用第i个ksk
     assert ct_a.shape[0] == ct_b.shape[0] == ksk.ct.a.shape[1]
     N = ct_a.shape[0]
     # 分解ct_a
@@ -73,7 +72,38 @@ def key_switch(ct_a: BigIntMatrix, ct_b: BigIntMatrix, ksk: KeySwitchingKey):
 
     return a_new, b_new
 
+def key_switch_batch(ct_a: BigIntMatrix, ct_b: BigIntMatrix, ksk: KeySwitchingKey):
+    """执行Key Switch"""
+    T = ksk.T
+    L = ksk.L
+    assert ct_a.shape[1] == ct_b.shape[1] == ksk.ct.a.shape[1]
+    ctn = ct_a.shape[0]     # 密文数量
+    
+    N = ct_a.shape[1]
+    # 分解ct_a
+    ct_a_split = []
+    a = ct_a.copy()
+    # 这里必须得往上模才行，用[0,Q-1]而不是[-Q/2,Q/2]
+    a %= ksk.Q
 
+    for i in range(L):
+        # 提取ct_a在T^i上的分量
+        ct_a_split.append(a % T)
+        a = a // T
+    assert (a==0).all() # 确认被完全分解
+    
+    # 构造新密文
+    a_new = BigIntMatrix.zeros((ctn, N))
+    b_new = ct_b.copy()
+    for i in range(L):
+        # TODO: 性能优化点？
+        # 与其让ct_a_split[i]多项式地乘以ksk中第i条a，不如让后者成为Toep
+        # a_new += ct_a_split[i].poly_mult(ksk.ct.a[i,:])
+        # b_new += ct_a_split[i].poly_mult(ksk.ct.b[i,:])
+        a_new += ct_a_split[i] @ ksk.a_toep[i]
+        b_new += ct_a_split[i] @ ksk.b_toep[i]
+
+    return a_new, b_new
 
 def key_switch_test():
     # 构造一个单行密文

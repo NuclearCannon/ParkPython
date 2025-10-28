@@ -1,7 +1,7 @@
 # 矩阵乘法
 from .park_scheme_basic import CiphertextCol, CiphertextRow, row2col, col2row
 from .cmt import ciphertext_transpose_r2c, ciphertext_transpose_c2r
-from .key_switch import KeySwitchingKey, key_switch
+from .key_switch import KeySwitchingKey, key_switch, key_switch_batch
 from . import math_utils, BigIntMatrix
 
 
@@ -40,19 +40,7 @@ def ciphertext_mult_crr(
     )
 
     A2, B2 = ct_2.a, ct_2.b
-
-    A3 = []
-    B3 = []
-    for i in range(N):
-        A3row, B3row = key_switch(
-            ct_a=A1.get_row(i),
-            ct_b=BigIntMatrix.zeros((N,)),
-            ksk=ksk_s2_to_s,
-        )
-        A3.append(A3row)
-        B3.append(B3row)
-    A3 = BigIntMatrix.stack(A3)
-    B3 = BigIntMatrix.stack(B3)
+    A3, B3 = key_switch_batch(A1, BigIntMatrix.zeros((N,N)), ksk_s2_to_s)
 
     Aw = A3+B1+A2+M10
     Bw = B2+M11+B3

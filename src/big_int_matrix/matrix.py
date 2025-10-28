@@ -4,6 +4,8 @@ import math
 from itertools import product
 import random
 
+from . import poly_mult
+
 def check_all_int(array: np.ndarray):
     assert array.dtype == object
     if array.size == 0:
@@ -181,19 +183,10 @@ class BigIntMatrix:
     def poly_mult(self, other: "BigIntMatrix") -> "BigIntMatrix":
         assert self.ndim == other.ndim == 1
         assert self.shape == other.shape
-        a = self.buf
-        b = other.buf
-        
-        n = len(a)
-        c = np.zeros((n,), dtype=object)
-        # 咱老实点
-        for i in range(n):
-            for j in range(n):
-                k = (i+j)%(2*n)
-                if k >= n:
-                    c[k-n] -= a[i]*b[j]
-                else:
-                    c[k] += a[i]*b[j]
+        a = self.buf    # np.ndarray, dtype=object(实为Python原生int，使用原生int是因为它无限长度)
+        b = other.buf   # 同上
+        # c = poly_mult.poly_mult_np_roll(a, b, None)
+        c = poly_mult.poly_mult_naive(a, b, None)
         return BigIntMatrix(c)
 
     def __str__(self):

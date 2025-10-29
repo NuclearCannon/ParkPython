@@ -17,7 +17,7 @@ print("test park ccmm")
 # 配置各参数
 
 
-N = 64          # 矩阵边长
+N = 128          # 矩阵边长
 mat_bound = 100  # 原始浮点数明文的每一位的绝对值的上限
 Delta = 10000000
 add_noise_pk = True
